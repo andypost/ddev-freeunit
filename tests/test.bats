@@ -140,8 +140,31 @@ fu_get() {
   assert_output --partial "Invalid configuration"
 }
 
+@test "ddev add-on remove freeunit brings nginx back" {
+  set -eu -o pipefail
+  cp -R "${DIR}/tests/testdata/web" "${TESTDIR}/web"
+  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web
+  assert_success
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev restart -y
+  assert_success
+
+  run ddev add-on remove freeunit
+  assert_success
+  run ddev restart -y
+  assert_success
+
+  assert_file_not_exist .ddev/config.freeunit.yaml
+  assert_file_not_exist .ddev/freeunit/drupal.json
+  run curl -sfk "https://${PROJNAME}.ddev.site/"
+  assert_success
+  assert_output --partial "server=nginx"
+  assert_output --partial "sapi=fpm-fcgi"
+}
+
 # bats test_tags=drupal
-@test "Drupal 12 installer runs on FreeUnit" {
+@test "Drupal 12 front page and installer run on FreeUnit" {
   set -eu -o pipefail
   run ddev config --project-name="${PROJNAME}" --project-type=drupal12 --docroot=web
   assert_success
@@ -158,6 +181,12 @@ fu_get() {
   run curl -sfkL "https://${PROJNAME}.ddev.site/core/install.php"
   assert_success
   assert_output --partial "Drupal"
+
+  # Front controller: index.php runs on FreeUnit and sends the new site
+  # to the installer. Drush 15.0.0-rc1 does not install on Drupal 12 yet
+  # (needs Symfony 8), so the test does not install the site.
+  run curl -sk -o /dev/null -w '%{http_code} %header{server} %header{location}' "https://${PROJNAME}.ddev.site/"
+  assert_output --regexp '^30[0-9] Unit/.* .*core/install\.php'
 
   run fu_get /sites/default/settings.php
   assert_line --index -1 "404"
