@@ -7,6 +7,17 @@ Run your Drupal site on [FreeUnit](https://freeunit.org) in
 container and runs PHP itself. Drush, Composer, Xdebug, Mailpit and the
 database work as before.
 
+## How it works
+
+- **One server, no FastCGI.** FreeUnit serves static files and runs PHP
+  in its own worker processes. There is no nginx and no php-fpm socket
+  between them.
+- **JSON configuration.** Listeners, routes and the PHP application are in
+  one JSON file. The add-on keeps it in `.ddev/freeunit/drupal.json`.
+- **Live changes.** FreeUnit applies a new configuration through its control
+  API without a restart. If the configuration is not valid, FreeUnit keeps
+  the old one and tells you why.
+
 ## Quick start: a new Drupal 12 site
 
 Drupal 12 needs PHP 8.5; DDEV's `drupal12` project type sets it.
@@ -73,6 +84,22 @@ ddev restart
 - The routes are written for Drupal 10 and later. Other applications need
   their own routes in `drupal.json`.
 - DDEV publishes no direct host port for FreeUnit; use the project URL.
+
+## Learn more
+
+- [FreeUnit documentation](https://docs.freeunit.org/)
+- [PHP applications](https://docs.freeunit.org/configuration/#configuration-php)
+  and [PHP options](https://docs.freeunit.org/configuration/#configuration-php-options),
+  for example `php.ini` values for one application
+- [Routes](https://docs.freeunit.org/configuration/#configuration-routes)
+  and [static files](https://docs.freeunit.org/configuration/#configuration-static),
+  to change `drupal.json`
+- [Drupal on FreeUnit](https://docs.freeunit.org/howto/drupal/), the
+  FreeUnit recipe for Drupal
+- [PHP OPcache](https://docs.freeunit.org/howto/php-opcache/) and the
+  [control API](https://docs.freeunit.org/controlapi/), used by
+  `ddev freeunit restart` and `ddev freeunit reload`
+- [Troubleshooting](https://docs.freeunit.org/troubleshooting/)
 
 ## Tests
 
