@@ -21,6 +21,8 @@ setup() {
   export PROJNAME="test-ddev-freeunit"
   mkdir -p "${HOME}/tmp"
   export TESTDIR="$(mktemp -d "${HOME}/tmp/${PROJNAME}.XXXXXX")"
+  # PHP version for the plain PHP tests; CI sets it per matrix job.
+  export PHP_VERSION="${PHP_VERSION:-8.5}"
   export DDEV_NONINTERACTIVE=true
   export DDEV_NO_INSTRUMENTATION=true
   export CI=true
@@ -47,7 +49,7 @@ fu_get() {
 @test "routes like Drupal's .htaccess, behind ddev-router" {
   set -eu -o pipefail
   cp -R "${DIR}/tests/testdata/web" "${TESTDIR}/web"
-  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web --php-version=8.5
+  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web --php-version="${PHP_VERSION}"
   assert_success
 
   echo "# ddev add-on get ${DIR} in $(pwd)" >&3
@@ -65,7 +67,7 @@ fu_get() {
   run curl -sfk "https://${PROJNAME}.ddev.site/node/1"
   assert_success
   assert_output --partial "server=Unit/"
-  assert_output --partial "php=8.5"
+  assert_output --partial "php=${PHP_VERSION}"
   assert_output --partial "https=on"
   assert_output --partial "is_ddev_project=true"
 
@@ -97,7 +99,7 @@ fu_get() {
 @test "ddev xdebug toggles Xdebug for FreeUnit" {
   set -eu -o pipefail
   cp -R "${DIR}/tests/testdata/web" "${TESTDIR}/web"
-  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web
+  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web --php-version="${PHP_VERSION}"
   assert_success
   run ddev add-on get "${DIR}"
   assert_success
@@ -108,6 +110,10 @@ fu_get() {
   assert_output --partial "xdebug=off"
 
   run ddev xdebug on
+  # DDEV stable has no Xdebug build for every new PHP version yet.
+  if [[ "${output}" == *"Xdebug is unavailable"* ]]; then
+    skip "Xdebug is not in the web image for PHP ${PHP_VERSION}"
+  fi
   assert_success
   sleep 3
   run fu_get /
@@ -123,7 +129,7 @@ fu_get() {
 @test "ddev freeunit reload applies drupal.json and rejects a broken one" {
   set -eu -o pipefail
   cp -R "${DIR}/tests/testdata/web" "${TESTDIR}/web"
-  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web
+  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web --php-version="${PHP_VERSION}"
   assert_success
   run ddev add-on get "${DIR}"
   assert_success
@@ -143,7 +149,7 @@ fu_get() {
 @test "ddev add-on remove freeunit brings nginx back" {
   set -eu -o pipefail
   cp -R "${DIR}/tests/testdata/web" "${TESTDIR}/web"
-  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web
+  run ddev config --project-name="${PROJNAME}" --project-type=php --docroot=web --php-version="${PHP_VERSION}"
   assert_success
   run ddev add-on get "${DIR}"
   assert_success
