@@ -7,11 +7,13 @@
 # version or the DDEV image changes.
 FROM $BASE_IMAGE AS freeunit-build
 ARG DDEV_PHP_VERSION
-ARG FREEUNIT_VERSION=1.37.3
+# Set in docker-compose.freeunit.yaml, the only place with the version.
+ARG FREEUNIT_VERSION
 USER root
 SHELL ["/bin/bash", "-c"]
 RUN <<EOT
 set -eu -o pipefail
+: "${FREEUNIT_VERSION:?set in docker-compose.freeunit.yaml}"
 apt-get update || true
 DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::="--force-confold" \
     --no-install-recommends --no-install-suggests \
