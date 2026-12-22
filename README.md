@@ -37,7 +37,7 @@ To check that FreeUnit answers:
 
 ```bash
 curl -sI https://my-site.ddev.site | grep -i '^server'
-# server: Unit/1.37.3
+# server: Unit/1.37.4
 ```
 
 For an existing site, run only the last three commands in its project
@@ -65,7 +65,7 @@ directory.
   `ddev freeunit reload`. Remove its `#ddev-generated` line first, or the
   next `ddev add-on get` replaces your changes.
 - **FreeUnit version.**
-  `ddev dotenv set .ddev/.env.freeunit --freeunit-version=1.37.3`, then
+  `ddev dotenv set .ddev/.env.freeunit --freeunit-version=1.37.4`, then
   `ddev restart`.
 
 ## Switch back to nginx
